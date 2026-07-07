@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather Satellite Imaging — What It Does &amp; Why It's Cool</title>
+<style>
+  :root{
+    --bg:#0a1420; --card:#12263c; --card2:#16304a; --ink:#e8f1fb; --muted:#8fb0cc;
+    --line:#1e3a55; --teal:#39d1c4; --gold:#f4c04e; --coral:#ff7a6b; --sky:#5bb0ff; --green:#6fe08a; --amber:#ffb020; --violet:#a99bff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(180deg,#080f1a,#0a1420 40%,#0b1826);color:var(--ink);line-height:1.6}
+  header{padding:48px 24px 34px;text-align:center;
+    background:radial-gradient(1200px 460px at 50% -10%,rgba(169,155,255,.20),transparent 60%);border-bottom:1px solid var(--line)}
+  .live{display:inline-flex;align-items:center;gap:8px;background:rgba(169,155,255,.14);border:1px solid var(--violet);
+    color:var(--violet);padding:5px 14px;border-radius:999px;font-weight:700;font-size:.8rem;letter-spacing:.5px}
+  .live .blip{width:9px;height:9px;border-radius:50%;background:var(--violet);animation:pulse 1.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(169,155,255,.6)}70%{box-shadow:0 0 0 10px rgba(169,155,255,0)}100%{box-shadow:0 0 0 0 rgba(169,155,255,0)}}
+  h1{margin:.3em 0 .1em;font-size:2.25rem;font-weight:800}
+  h1 .sat{font-size:2rem;vertical-align:-2px}
+  .sub{color:var(--muted);max-width:770px;margin:8px auto 0;font-size:1.08rem}
+  main{max-width:1000px;margin:0 auto;padding:34px 20px 64px}
+  .oneline{font-size:1.15rem;color:#dcecfb;background:var(--card);border:1px solid var(--line);
+    border-left:4px solid var(--violet);border-radius:12px;padding:18px 22px;margin:0 0 30px}
+  h2{margin:40px 0 6px;font-size:1.5rem}
+  .lead{color:var(--muted);margin:0 0 18px;font-size:1.03rem}
+  .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:20px 0}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .step .em{font-size:2rem}.step .t{font-weight:800;margin-top:6px}.step .d{color:var(--muted);font-size:.85rem;margin-top:4px}
+  .armed{background:linear-gradient(180deg,#1a2f2b,#12263c);border:1px solid var(--green);border-radius:16px;padding:20px 22px;margin:16px 0;display:flex;gap:16px;align-items:center}
+  .armed .big{font-size:2.4rem}
+  .armed h3{margin:0 0 4px;color:var(--green)}
+  .armed p{margin:0;color:#dcecfb}
+  table{width:100%;border-collapse:collapse;margin:14px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);font-size:.95rem}
+  th{background:var(--card2);color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.5px}
+  td.el{font-weight:700;color:var(--amber)} td.q{text-align:center;font-size:1.1rem;color:var(--gold)}
+  tr:last-child td{border-bottom:none}
+  .why{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:14px 0}
+  .why h3{margin:0 0 6px;font-size:1.14rem;color:var(--violet)}.why p{margin:6px 0 0;color:#dcecfb}
+  .note{background:var(--card2);border-left:4px solid var(--amber);border-radius:8px;padding:14px 18px;margin:20px 0;color:#dcecfb}
+  code{background:#0b1a2b;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:.9em;color:#bfe6ff}
+  pre{background:#08131f;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;margin:12px 0 0}
+  pre code{background:none;border:none;padding:0;color:#d7ecff}
+  ul{margin:8px 0 0;padding-left:20px}li{margin:5px 0}
+  footer{text-align:center;color:var(--muted);padding:32px 20px 52px;border-top:1px solid var(--line);margin-top:24px}
+  a{color:var(--sky)}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .card h3{margin:0 0 4px;font-size:1.08rem}.card p{margin:4px 0 0;color:#cfe3f5;font-size:.95rem}
+</style>
+</head>
+<body>
+<header>
+  <span class="live"><span class="blip"></span>AUTO-CAPTURE ON</span>
+  <h1><span class="sat">🛰️</span> Weather Satellites from the Cabin</h1>
+  <p class="sub">Your $30 dongle now pulls live cloud-and-coastline images straight out of the sky — automatically,
+     every good pass, in false colour — the same NOAA weather satellites that circle the poles, decoded into pictures of Alaska as they fly over Ketchikan.</p>
+</header>
+<main>
+
+  <div class="oneline">
+    <b>In one sentence:</b> three NOAA satellites orbit ~800 km up, continuously broadcasting a live weather
+    image on 137 MHz; when one flies over your cabin, this setup records the signal and decodes it into an
+    actual photo of the clouds over Southeast Alaska — no internet, no subscription.
+  </div>
+
+  <div class="armed">
+    <div class="big">🤖</div>
+    <div>
+      <h3>Auto-capture is running — it grabs every good pass for you</h3>
+      <p>The station now runs a <b>SatDump daemon</b> that watches the orbit clock 24/7 and automatically records
+         <b>every pass ≥ 20°</b>, decodes it, and drops finished images in the gallery — no button-pushing.
+         NOAA passes now come out as <b>map-overlay composites</b> with the Alaska coastline drawn right on top,
+         and it also decodes the Russian <b>METEOR-M2 LRPT</b> birds into sharp colour. Next up: <b>NOAA 15</b>
+         makes a near-overhead <b>82°</b> pass this morning. You'll wake up to pictures.</p>
+    </div>
+  </div>
+
+  <h2>How it works</h2>
+  <p class="lead">Weather sats aren't always-on like ships and planes — they're only overhead for ~10-15 minutes a few times a day. So the trick is knowing <em>when</em> to listen.</p>
+  <div class="flow">
+    <div class="step"><div class="em">🔭</div><div class="t">1 · Predict</div><div class="d">Live orbital data says exactly when a sat crosses your sky</div></div>
+    <div class="step"><div class="em">⏺️</div><div class="t">2 · Record</div><div class="d">Dongle tunes 137 MHz and captures the pass automatically</div></div>
+    <div class="step"><div class="em">🧮</div><div class="t">3 · Decode</div><div class="d">SatDump demodulates the image and georeferences it to the Earth</div></div>
+    <div class="step"><div class="em">🗺️</div><div class="t">4 · Map &amp; colour</div><div class="d">Coastline drawn on top, clouds white / sea blue / land green — a mapped photo of Alaska lands in your gallery</div></div>
+  </div>
+
+  <h2>Next 24 hours over your cabin</h2>
+  <p class="lead">★ = excellent (near overhead) · • = good · · = low/marginal. Higher passes make clearer images.</p>
+  <table>
+    <tr><th>Satellite</th><th>MHz</th><th>Local start</th><th>Max elev</th><th>Length</th><th>Quality</th></tr>
+    <tr><td>NOAA 15</td><td>137.6200</td><td>Tue 07:39</td><td class='el'>17°</td><td>3 min</td><td class='q'>·</td></tr>
+    <tr><td>NOAA 15</td><td>137.6200</td><td>Tue 09:17</td><td class='el'>82°</td><td>9 min</td><td class='q'>★</td></tr>
+    <tr><td>NOAA 15</td><td>137.6200</td><td>Tue 10:58</td><td class='el'>24°</td><td>6 min</td><td class='q'>·</td></tr>
+    <tr><td>NOAA 18</td><td>137.9125</td><td>Tue 12:26</td><td class='el'>37°</td><td>8 min</td><td class='q'>•</td></tr>
+    <tr><td>NOAA 19</td><td>137.1000</td><td>Tue 12:29</td><td class='el'>67°</td><td>9 min</td><td class='q'>★</td></tr>
+    <tr><td>NOAA 18</td><td>137.9125</td><td>Tue 14:06</td><td class='el'>48°</td><td>9 min</td><td class='q'>•</td></tr>
+    <tr><td>NOAA 19</td><td>137.1000</td><td>Tue 14:10</td><td class='el'>30°</td><td>7 min</td><td class='q'>•</td></tr>
+    <tr><td>NOAA 15</td><td>137.6200</td><td>Tue 19:05</td><td class='el'>49°</td><td>8 min</td><td class='q'>•</td></tr>
+    <tr><td>NOAA 15</td><td>137.6200</td><td>Tue 20:45</td><td class='el'>35°</td><td>8 min</td><td class='q'>•</td></tr>
+    <tr><td>NOAA 18</td><td>137.9125</td><td>Tue 22:20</td><td class='el'>29°</td><td>7 min</td><td class='q'>·</td></tr>
+  </table>
+
+  <h2>Why it's genuinely cool</h2>
+  <div class="why">
+    <h3>📡 You're pulling pictures out of space yourself</h3>
+    <p>This isn't a weather website — <b>you are the ground station</b>. The photons hit your antenna, your
+       dongle digitizes them, and your own code turns a faint 137 MHz whistle into a picture of the clouds
+       over the Inside Passage. That's the same thing a NOAA receiving station does, on a cabin windowsill.</p>
+  </div>
+  <div class="why">
+    <h3>🌉 It's your weather, in real time</h3>
+    <p>The image is of the sky <em>right over you</em> at the moment of the pass — the fog bank rolling up the
+       Narrows, the front moving in off the Gulf. For a place where marine and floatplane weather is everything,
+       you get a top-down view minutes old, straight from the source.</p>
+  </div>
+  <div class="why">
+    <h3>🛰️ No internet required</h3>
+    <p>Ships, planes, and now weather imagery — every layer of your station works off-grid. If the internet
+       drops at the cabin, the satellites keep flying and you keep getting pictures.</p>
+  </div>
+
+  <div class="why">
+    <h3>🎨 False colour + hands-free, day and night</h3>
+    <p>Two upgrades just went live. <b>False-colour</b> takes the satellite's two raw channels — visible light and
+       thermal infrared — and paints them into a natural map: <b>clouds white, sea blue, land green</b>, so you can
+       read the weather at a glance instead of squinting at grayscale. And <b>auto-capture</b> means you never touch
+       a command — the daemon quietly harvests every good pass into the gallery while you watch the ships go by.</p>
+  </div>
+
+  <div class="why">
+    <h3>🗺️ Map overlay — the picture snaps onto real geography</h3>
+    <p>Raw APT strips are smeared by the satellite's motion and don't line up with any map. The station now runs
+       <b>SatDump</b>, which <b>georeferences</b> every pass: it uses the exact orbit to warp the image onto the
+       Earth and draws the <b>coastline of Southeast Alaska right on top</b>. Suddenly you can see the fog sitting
+       over <em>your</em> Narrows, with Revillagigedo and the Cleveland Peninsula outlined — a weather photo you can
+       actually navigate by.</p>
+  </div>
+
+  <div class="why">
+    <h3>🛰️ METEOR-M2 — Russian digital weather sats, in full colour</h3>
+    <p>Beyond the aging NOAA birds, the same dongle now pulls in Russia's <b>METEOR-M2</b> satellites. Instead of
+       the old analog APT tone, these broadcast a modern <b>digital LRPT</b> stream — SatDump locks onto it and
+       reconstructs a <b>crisp, high-resolution colour image</b>, far sharper than APT. Two of them (M2-3 and M2-4)
+       cross your sky daily, so the gallery fills with both the classic NOAA look and clean modern colour passes.</p>
+  </div>
+
+  <h2>Use it</h2>
+  <div class="grid2">
+    <div class="card"><h3>Start auto-capture (every pass)</h3><p><code>bash ~/weather-sat.sh auto</code></p></div>
+    <div class="card"><h3>Stop the daemon</h3><p><code>bash ~/weather-sat.sh stop</code></p></div>
+    <div class="card"><h3>See the schedule (NOAA + METEOR)</h3><p><code>bash ~/weather-sat.sh passes</code></p></div>
+    <div class="card"><h3>Grab one satellite's next pass</h3><p><code>bash ~/weather-sat.sh sat "NOAA 19"</code></p></div>
+    <div class="card"><h3>Grab a METEOR pass</h3><p><code>bash ~/weather-sat.sh sat "METEOR-M2 3"</code></p></div>
+    <div class="card"><h3>Open the image gallery</h3><p><code>bash ~/weather-sat.sh gallery</code></p></div>
+    <div class="card"><h3>Check capture status</h3><p><code>bash ~/weather-sat.sh status</code></p></div>
+  </div>
+
+  <div class="note">
+    <b>The one rule (again):</b> one dongle = one job. A capture briefly takes the dongle from ships/planes for
+    the ~8-minute pass, then restarts the ship tracker automatically. Antenna matters a lot at 137 MHz — the
+    stock whip works best on high passes like today's 82°; a simple <b>V-dipole</b> aimed at the sky is the big upgrade.
+  </div>
+
+  <h2>Where it can go next</h2>
+  <ul>
+    <li><b>V-dipole antenna</b> — two rods in a shallow V, tuned for 137 MHz: dramatically clearer images, even on low passes.</li>
+    <li><b>Rain &amp; sea-surface temperature</b> — pull the calibrated thermal channel to read cloud-top and water temps in °C.</li>
+    <li><b>Auto-stitch consecutive passes</b> — merge a morning's NOAA + METEOR passes into one big regional mosaic.</li>
+    <li><b>Second dongle</b> — keep ships/planes running while weather captures happen in parallel.</li>
+  </ul>
+
+  <div class="note" style="margin-top:14px">
+    <b>✅ Now live:</b> <b>Map overlay</b> (SatDump georeferences every NOAA pass and draws the Southeast Alaska
+    coastline on top) and <b>METEOR-M2 LRPT</b> (full-colour digital passes from the Russian weather birds) — both
+    running automatically in the daemon.
+  </div>
+
+</main>
+<footer>
+  🛰️ NOAA APT on 137 MHz · decoded on-device · Tongass Narrows, Ketchikan AK<br>
+  Ships, planes, voices — and now pictures from space. Your cabin is a full ground station.
+</footer>
+</body>
+</html>
